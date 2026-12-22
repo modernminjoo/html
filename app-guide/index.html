@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>앱 본인인증 오류 안내</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --text: #1a1d21; --sub: #5a6270;
+    --line: #dfe3ea; --primary: #0b4ea2; --on-primary: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --card: #1b2026; --text: #f1f3f5; --sub: #aab2bd;
+      --line: #2e353e; --primary: #8ab8ff; --on-primary: #0b1a2e;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; padding: 24px 16px 40px; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px; line-height: 1.6; word-break: keep-all;
+  }
+  main { max-width: 420px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; }
+  h1 { font-size: 21px; line-height: 1.4; margin: 0 0 10px; }
+  p { margin: 0; }
+  .desc { color: var(--sub); margin-bottom: 20px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px;
+    padding: 12px 16px; border-radius: 10px; border: 1px solid var(--line); background: transparent;
+    color: var(--text); font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer;
+  }
+  .btn + .btn { margin-top: 10px; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .btn:focus-visible, a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .help { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .help p { color: var(--sub); font-size: 14px; }
+  .url {
+    margin: 10px 0; padding: 12px; border-radius: 8px; background: var(--bg); color: var(--text);
+    font-size: 14px; word-break: break-all; -webkit-user-select: all; user-select: all;
+  }
+  .status { min-height: 22px; margin-top: 8px; font-size: 14px; color: var(--text); }
+  .plain { color: var(--primary); }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- 안드로이드 앱 안에서 열었을 때 -->
+  <section id="view-android" class="card" hidden>
+    <h1>본인인증 후 하얀 화면이 나오나요?</h1>
+    <p class="desc">앱을 최신 버전으로 업데이트하면 해결됩니다. 업데이트가 어려우시면 브라우저에서 이용해 주세요.</p>
+    <a class="btn primary" id="android-update" href="#">앱 업데이트하기</a>
+    <a class="btn" id="android-browser" href="#">업데이트 없이 브라우저로 열기</a>
+    <div class="help">
+      <p>버튼이 동작하지 않으면 아래 주소를 복사해 Chrome 등 브라우저 주소창에 붙여 넣어 주세요.</p>
+      <p class="url" data-url-text></p>
+      <button type="button" class="btn" data-copy>주소 복사</button>
+      <p class="status" data-status aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- iOS 앱 안에서 열었을 때 -->
+  <section id="view-ios" class="card" hidden>
+    <h1>본인인증 후 하얀 화면이 나오나요?</h1>
+    <p class="desc" id="ios-desc">수정된 앱을 준비하고 있습니다. 업데이트 전까지는 Safari에서 이용해 주세요.</p>
+    <a class="btn primary" id="ios-update" href="#" hidden>앱 업데이트하기</a>
+    <a class="btn primary" id="ios-safari" href="#">Safari로 열기</a>
+    <div class="help">
+      <p>Safari로 열리지 않으면 아래 주소를 복사한 뒤 Safari 주소창에 붙여 넣어 주세요.</p>
+      <p class="url" data-url-text></p>
+      <button type="button" class="btn" data-copy>주소 복사</button>
+      <p class="status" data-status aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 일반 브라우저·PC: 서비스로 바로 이동 -->
+  <section id="view-moving" class="card" hidden>
+    <h1>서비스로 이동하고 있습니다</h1>
+    <p class="desc">잠시만 기다려 주세요.</p>
+    <a class="plain" id="moving-link" href="#">이동하지 않으면 여기를 눌러 주세요</a>
+  </section>
+
+  <!-- 설정이 비어 있을 때만 보이는 화면 (배포 전 확인용) -->
+  <section id="view-setup" class="card" hidden>
+    <h1>설정이 필요합니다</h1>
+    <p class="desc">이 파일의 SERVICE_URL에 서비스 주소가 아직 입력되지 않았습니다.</p>
+  </section>
+
+  <noscript>
+    <section class="card">
+      <h1>본인인증 후 하얀 화면이 나오나요?</h1>
+      <p class="desc">앱 대신 Chrome이나 Safari 같은 브라우저에서 이용해 주세요.</p>
+    </section>
+  </noscript>
+
+</main>
+
+<script>
+(function () {
+  /* ───────── 여기만 고치면 됩니다 ───────── */
+  var CONFIG = {
+    // [필수] 외부 브라우저로 열 서비스 주소 (본인인증을 시작하는 페이지). https:// 로 시작해야 합니다.
+    SERVICE_URL: "https://여기에-서비스-주소를-넣어주세요",
+
+    // 안드로이드 "앱 업데이트하기" 버튼이 여는 주소
+    PLAY_URL: "https://play.google.com/store/search?q=%EB%8D%94%EB%B6%88%EC%96%B4%EB%AF%BC%EC%A3%BC%EB%8B%B9&c=apps&hl=ko",
+
+    // [선택] iOS 수정 버전이 출시되면 앱스토어 주소를 넣으세요. 넣으면 iOS 화면에 "앱 업데이트하기"가 주 버튼으로 나타납니다.
+    IOS_UPDATE_URL: "",
+
+    // [선택] 앱의 User-Agent에만 들어 있는 고유 문자열 (개발사 확인). 넣으면 앱 안/밖 구분이 정확해집니다.
+    APP_UA_KEYWORD: ""
+  };
+  /* ─────────────────────────────────────── */
+
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+
+  // 앱 안의 웹 화면인지 추정합니다. 애매하면 "앱 안"으로 보고 안내 화면을 보여줍니다.
+  function isInApp() {
+    if (CONFIG.APP_UA_KEYWORD) return ua.indexOf(CONFIG.APP_UA_KEYWORD) !== -1;
+    if (isAndroid) {
+      if (/; wv\)/.test(ua) || /Version\/\d+\.\d+ Chrome\//.test(ua)) return true;
+      return !/Chrome\/|Firefox\//.test(ua);
+    }
+    if (isIOS) return !/Safari\//.test(ua);
+    return false;
+  }
+
+  function chromeIntent(url) {
+    var scheme = /^http:/i.test(url) ? "http" : "https";
+    return "intent://" + url.replace(/^https?:\/\//i, "") +
+      "#Intent;scheme=" + scheme + ";package=com.android.chrome;S.browser_fallback_url=" +
+      encodeURIComponent(url) + ";end";
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.fontSize = "16px";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyUrl(statusEl) {
+    function done(ok) {
+      statusEl.textContent = ok
+        ? "주소를 복사했습니다. 브라우저 주소창에 붙여 넣어 주세요."
+        : "복사하지 못했습니다. 위 주소를 길게 눌러 복사해 주세요.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(CONFIG.SERVICE_URL).then(
+        function () { done(true); },
+        function () { done(legacyCopy(CONFIG.SERVICE_URL)); }
+      );
+    } else {
+      done(legacyCopy(CONFIG.SERVICE_URL));
+    }
+  }
+
+  function show(id) { document.getElementById(id).hidden = false; }
+  function byId(id) { return document.getElementById(id); }
+
+  // 서비스 주소가 아직 입력되지 않았으면 설정 안내만 보여줍니다.
+  if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(CONFIG.SERVICE_URL)) {
+    show("view-setup");
+    return;
+  }
+
+  var i;
+  var urlTexts = document.querySelectorAll("[data-url-text]");
+  for (i = 0; i < urlTexts.length; i++) urlTexts[i].textContent = CONFIG.SERVICE_URL;
+
+  var copyButtons = document.querySelectorAll("[data-copy]");
+  for (i = 0; i < copyButtons.length; i++) {
+    copyButtons[i].addEventListener("click", function () {
+      copyUrl(this.parentNode.querySelector("[data-status]"));
+    });
+  }
+
+  byId("android-update").href = CONFIG.PLAY_URL;
+  byId("android-browser").href = chromeIntent(CONFIG.SERVICE_URL);
+  byId("ios-safari").href = "x-safari-" + CONFIG.SERVICE_URL;
+  byId("moving-link").href = CONFIG.SERVICE_URL;
+
+  if (CONFIG.IOS_UPDATE_URL) {
+    byId("ios-update").href = CONFIG.IOS_UPDATE_URL;
+    byId("ios-update").hidden = false;
+    byId("ios-safari").className = "btn";
+    byId("ios-desc").textContent = "앱을 최신 버전으로 업데이트하면 해결됩니다. 업데이트가 어려우시면 Safari에서 이용해 주세요.";
+  }
+
+  // 미리보기: 주소 뒤에 ?show=android 또는 ?show=ios 를 붙이면 PC에서도 해당 화면을 볼 수 있습니다.
+  var forced = /[?&]show=(android|ios)\b/.exec(location.search);
+
+  if (forced) {
+    show("view-" + forced[1]);
+  } else if (isAndroid && isInApp()) {
+    show("view-android");
+  } else if (isIOS && isInApp()) {
+    show("view-ios");
+  } else {
+    show("view-moving");
+    location.replace(CONFIG.SERVICE_URL);
+  }
+})();
+</script>
+</body>
+</html>
