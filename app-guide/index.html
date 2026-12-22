@@ -55,7 +55,7 @@
   .copyrow { display: flex; align-items: stretch; gap: 8px; margin-top: 14px; }
   .url {
     flex: 1; min-width: 0; margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--tint); color: var(--ink);
-    font-size: 14px; line-height: 1.45; word-break: break-all; -webkit-user-select: all; user-select: all;
+    font-size: 14px; line-height: 1.45; word-break: normal; word-wrap: break-word; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all;
   }
   .copy {
     flex: none; min-height: 48px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff;
@@ -64,6 +64,21 @@
   .fallback .status { min-height: 24px; margin-top: 10px; color: var(--brand); font-weight: 700; }
   .sorry { margin: 26px 0 0; font-size: 14px; color: var(--sub); }
   .plain { color: var(--brand); font-weight: 700; }
+
+  .btn + .steps { margin-top: 28px; }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .steps li { position: relative; padding: 0 0 24px 44px; counter-increment: step; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: var(--tint); color: var(--brand); font-size: 15px; font-weight: 700;
+  }
+  .steps .what { margin: 0; padding-top: 1px; font-weight: 700; }
+  .steps .url { margin-top: 10px; }
+  .steps .btn { margin-top: 10px; }
+  .steps .status { margin: 10px 0 0; font-size: 15px; font-weight: 700; color: var(--brand); }
+  .steps .status:empty { display: none; }
 </style>
 </head>
 <body>
@@ -104,18 +119,19 @@
       <div class="phone" aria-hidden="true"></div>
     </div>
     <div class="sheet">
-      <p class="lead" id="ios-desc">수정된 앱을 준비하고 있습니다. 그때까지는 Safari에서 이용해 주세요.</p>
+      <p class="lead" id="ios-desc">수정된 앱을 준비하고 있습니다. 그때까지는 아래 순서대로 Safari에서 이용해 주세요.</p>
       <a class="btn primary" id="ios-update" href="#" hidden>앱 업데이트하기</a>
-      <a class="btn primary" id="ios-safari" href="#">Safari로 열기</a>
-      <div class="fallback">
-        <h2>버튼을 눌러도 열리지 않나요?</h2>
-        <p>아래 주소를 복사한 뒤 Safari 주소창에 붙여 넣어 주세요.</p>
-        <div class="copyrow">
+      <a class="btn" id="ios-safari" href="#" hidden>Safari로 바로 열기</a>
+      <ol class="steps">
+        <li>
+          <p class="what">주소를 복사합니다</p>
           <p class="url" data-url-text></p>
-          <button type="button" class="copy" data-copy>복사</button>
-        </div>
-        <p class="status" data-status aria-live="polite"></p>
-      </div>
+          <button type="button" class="btn primary" id="ios-copy" data-copy data-ok="복사했습니다. 이제 Safari를 열어 주세요.">주소 복사</button>
+          <p class="status" data-status aria-live="polite"></p>
+        </li>
+        <li><p class="what">홈 화면에서 Safari를 엽니다</p></li>
+        <li><p class="what">주소창을 길게 눌러 붙여 넣고 이동합니다</p></li>
+      </ol>
       <p class="sorry">이용에 불편을 드려 죄송합니다.</p>
     </div>
   </main>
@@ -174,6 +190,9 @@
     // [선택] iOS 수정 버전이 출시되면 앱스토어 주소를 넣으세요. 넣으면 iOS 화면에 "앱 업데이트하기"가 주 버튼으로 나타납니다.
     IOS_UPDATE_URL: "",
 
+    // [선택] iOS "Safari로 바로 열기" 버튼. 현재 앱에서는 동작하지 않아 꺼 두었습니다. 앱이 지원하게 되면 true 로 바꾸세요.
+    IOS_SAFARI_BUTTON: false,
+
     // [선택] 앱의 User-Agent에만 들어 있는 고유 문자열 (개발사 확인). 넣으면 앱 안/밖 구분이 정확해집니다.
     APP_UA_KEYWORD: ""
   };
@@ -217,10 +236,10 @@
     return ok;
   }
 
-  function copyUrl(statusEl) {
+  function copyUrl(statusEl, okMessage) {
     function done(ok) {
       statusEl.textContent = ok
-        ? "복사했습니다. 브라우저 주소창에 붙여 넣어 주세요."
+        ? (okMessage || "복사했습니다. 브라우저 주소창에 붙여 넣어 주세요.")
         : "복사하지 못했습니다. 주소를 길게 눌러 복사해 주세요.";
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -244,12 +263,23 @@
 
   var i;
   var urlTexts = document.querySelectorAll("[data-url-text]");
-  for (i = 0; i < urlTexts.length; i++) urlTexts[i].textContent = CONFIG.SERVICE_URL;
+  // 화면에는 https:// 를 뺀 짧은 주소를 보여주고, 줄이 넘치면 "/" 뒤에서 끊습니다. (복사되는 주소는 전체 주소)
+  var shownParts = CONFIG.SERVICE_URL.replace(/^https:\/\//i, "").split("/");
+  for (i = 0; i < urlTexts.length; i++) {
+    urlTexts[i].textContent = "";
+    for (var k = 0; k < shownParts.length; k++) {
+      var last = k === shownParts.length - 1;
+      urlTexts[i].appendChild(document.createTextNode(shownParts[k] + (last ? "" : "/")));
+      if (!last) urlTexts[i].appendChild(document.createElement("wbr"));
+    }
+  }
 
   var copyButtons = document.querySelectorAll("[data-copy]");
   for (i = 0; i < copyButtons.length; i++) {
     copyButtons[i].addEventListener("click", function () {
-      copyUrl(this.parentNode.parentNode.querySelector("[data-status]"));
+      var box = this.parentNode;
+      while (box && !box.querySelector("[data-status]")) box = box.parentNode;
+      if (box) copyUrl(box.querySelector("[data-status]"), this.getAttribute("data-ok"));
     });
   }
 
@@ -258,11 +288,25 @@
   byId("ios-safari").href = "x-safari-" + CONFIG.SERVICE_URL;
   byId("moving-link").href = CONFIG.SERVICE_URL;
 
+  if (CONFIG.IOS_SAFARI_BUTTON) byId("ios-safari").hidden = false;
+
   if (CONFIG.IOS_UPDATE_URL) {
     byId("ios-update").href = CONFIG.IOS_UPDATE_URL;
     byId("ios-update").hidden = false;
-    byId("ios-safari").className = "btn";
-    byId("ios-desc").textContent = "앱을 최신 버전으로 업데이트하면 해결됩니다.";
+    byId("ios-copy").className = "btn";
+    byId("ios-desc").textContent = "앱을 최신 버전으로 업데이트하면 해결됩니다. 업데이트가 어려우시면 아래 순서대로 Safari에서 이용해 주세요.";
+  }
+
+  // 관리자용: 휴대폰 그림을 빠르게 5번 누르면 테스트 화면(test.html)으로 이동합니다.
+  var taps = 0, tapTimer = null;
+  var phones = document.querySelectorAll(".phone");
+  for (i = 0; i < phones.length; i++) {
+    phones[i].addEventListener("click", function () {
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function () { taps = 0; }, 1500);
+      if (taps >= 5) location.href = "test.html";
+    });
   }
 
   // 미리보기: 주소 뒤에 ?show=android 또는 ?show=ios 를 붙이면 PC에서도 해당 화면을 볼 수 있습니다.
