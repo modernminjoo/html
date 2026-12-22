@@ -5,101 +5,161 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0b4ea2">
 <title>앱 본인인증 오류 안내</title>
 <style>
   :root {
-    --bg: #f4f6f9; --card: #ffffff; --text: #1a1d21; --sub: #5a6270;
-    --line: #dfe3ea; --primary: #0b4ea2; --on-primary: #ffffff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #111418; --card: #1b2026; --text: #f1f3f5; --sub: #aab2bd;
-      --line: #2e353e; --primary: #8ab8ff; --on-primary: #0b1a2e;
-    }
+    /* 색상을 바꾸려면 --brand 값만 고치면 됩니다. */
+    --brand: #0b4ea2; --brand-deep: #062c63;
+    --ink: #10182b; --sub: #55607a; --line: #d9dfea; --tint: #eef3fb;
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; padding: 24px 16px 40px; background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    font-size: 16px; line-height: 1.6; word-break: keep-all;
+    margin: 0; background: var(--brand); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 17px; line-height: 1.6; word-break: keep-all;
   }
-  main { max-width: 420px; margin: 0 auto; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; }
-  h1 { font-size: 21px; line-height: 1.4; margin: 0 0 10px; }
-  p { margin: 0; }
-  .desc { color: var(--sub); margin-bottom: 20px; }
+  .view { max-width: 460px; min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; }
+
+  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 32px 24px 30px; color: #fff; }
+  .from { margin: 0 0 10px; font-size: 14px; color: #d5e3f7; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.32; font-weight: 700; letter-spacing: -0.02em; }
+  .phone {
+    flex: none; position: relative; width: 64px; height: 112px; margin-bottom: 4px;
+    border: 4px solid var(--brand-deep); border-radius: 14px; background: #fff;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+  }
+  .phone::before {
+    content: ""; position: absolute; top: 5px; left: 50%; width: 18px; height: 4px; margin-left: -9px;
+    border-radius: 2px; background: var(--brand-deep);
+  }
+
+  .sheet { flex: 1; padding: 30px 24px 36px; border-radius: 24px 24px 0 0; background: #fff; }
+  .lead { margin: 0 0 22px; }
   .btn {
-    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px;
-    padding: 12px 16px; border-radius: 10px; border: 1px solid var(--line); background: transparent;
-    color: var(--text); font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 14px 18px;
+    border: 1.5px solid var(--brand); border-radius: 12px; background: #fff; color: var(--brand);
+    font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer;
   }
-  .btn + .btn { margin-top: 10px; }
-  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-  .btn:focus-visible, a:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-  .help { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
-  .help p { color: var(--sub); font-size: 14px; }
+  .btn + .btn { margin-top: 12px; }
+  .btn.primary { background: var(--brand); color: #fff; }
+  .btn.primary:active { background: var(--brand-deep); border-color: var(--brand-deep); }
+  .btn:focus-visible, .copy:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .fallback { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .fallback h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+  .fallback p { margin: 0; font-size: 15px; color: var(--sub); }
+  .copyrow { display: flex; align-items: stretch; gap: 8px; margin-top: 14px; }
   .url {
-    margin: 10px 0; padding: 12px; border-radius: 8px; background: var(--bg); color: var(--text);
-    font-size: 14px; word-break: break-all; -webkit-user-select: all; user-select: all;
+    flex: 1; min-width: 0; margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--tint); color: var(--ink);
+    font-size: 14px; line-height: 1.45; word-break: break-all; -webkit-user-select: all; user-select: all;
   }
-  .status { min-height: 22px; margin-top: 8px; font-size: 14px; color: var(--text); }
-  .plain { color: var(--primary); }
+  .copy {
+    flex: none; min-height: 48px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff;
+    font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .fallback .status { min-height: 24px; margin-top: 10px; color: var(--brand); font-weight: 700; }
+  .sorry { margin: 26px 0 0; font-size: 14px; color: var(--sub); }
+  .plain { color: var(--brand); font-weight: 700; }
 </style>
 </head>
 <body>
-<main>
 
   <!-- 안드로이드 앱 안에서 열었을 때 -->
-  <section id="view-android" class="card" hidden>
-    <h1>본인인증 후 하얀 화면이 나오나요?</h1>
-    <p class="desc">앱을 최신 버전으로 업데이트하면 해결됩니다. 업데이트가 어려우시면 브라우저에서 이용해 주세요.</p>
-    <a class="btn primary" id="android-update" href="#">앱 업데이트하기</a>
-    <a class="btn" id="android-browser" href="#">업데이트 없이 브라우저로 열기</a>
-    <div class="help">
-      <p>버튼이 동작하지 않으면 아래 주소를 복사해 Chrome 등 브라우저 주소창에 붙여 넣어 주세요.</p>
-      <p class="url" data-url-text></p>
-      <button type="button" class="btn" data-copy>주소 복사</button>
-      <p class="status" data-status aria-live="polite"></p>
+  <main id="view-android" class="view" hidden>
+    <div class="top">
+      <div>
+        <p class="from">더불어민주당 앱 안내</p>
+        <h1>본인인증 후<br>하얀 화면이<br>나오나요?</h1>
+      </div>
+      <div class="phone" aria-hidden="true"></div>
     </div>
-  </section>
+    <div class="sheet">
+      <p class="lead">앱을 최신 버전으로 업데이트하면 해결됩니다.</p>
+      <a class="btn primary" id="android-update" href="#">앱 업데이트하기</a>
+      <a class="btn" id="android-browser" href="#">업데이트 없이 브라우저로 열기</a>
+      <div class="fallback">
+        <h2>버튼을 눌러도 열리지 않나요?</h2>
+        <p>아래 주소를 복사해 Chrome 같은 브라우저 주소창에 붙여 넣어 주세요.</p>
+        <div class="copyrow">
+          <p class="url" data-url-text></p>
+          <button type="button" class="copy" data-copy>복사</button>
+        </div>
+        <p class="status" data-status aria-live="polite"></p>
+      </div>
+      <p class="sorry">이용에 불편을 드려 죄송합니다.</p>
+    </div>
+  </main>
 
   <!-- iOS 앱 안에서 열었을 때 -->
-  <section id="view-ios" class="card" hidden>
-    <h1>본인인증 후 하얀 화면이 나오나요?</h1>
-    <p class="desc" id="ios-desc">수정된 앱을 준비하고 있습니다. 업데이트 전까지는 Safari에서 이용해 주세요.</p>
-    <a class="btn primary" id="ios-update" href="#" hidden>앱 업데이트하기</a>
-    <a class="btn primary" id="ios-safari" href="#">Safari로 열기</a>
-    <div class="help">
-      <p>Safari로 열리지 않으면 아래 주소를 복사한 뒤 Safari 주소창에 붙여 넣어 주세요.</p>
-      <p class="url" data-url-text></p>
-      <button type="button" class="btn" data-copy>주소 복사</button>
-      <p class="status" data-status aria-live="polite"></p>
+  <main id="view-ios" class="view" hidden>
+    <div class="top">
+      <div>
+        <p class="from">더불어민주당 앱 안내</p>
+        <h1>본인인증 후<br>하얀 화면이<br>나오나요?</h1>
+      </div>
+      <div class="phone" aria-hidden="true"></div>
     </div>
-  </section>
+    <div class="sheet">
+      <p class="lead" id="ios-desc">수정된 앱을 준비하고 있습니다. 그때까지는 Safari에서 이용해 주세요.</p>
+      <a class="btn primary" id="ios-update" href="#" hidden>앱 업데이트하기</a>
+      <a class="btn primary" id="ios-safari" href="#">Safari로 열기</a>
+      <div class="fallback">
+        <h2>버튼을 눌러도 열리지 않나요?</h2>
+        <p>아래 주소를 복사한 뒤 Safari 주소창에 붙여 넣어 주세요.</p>
+        <div class="copyrow">
+          <p class="url" data-url-text></p>
+          <button type="button" class="copy" data-copy>복사</button>
+        </div>
+        <p class="status" data-status aria-live="polite"></p>
+      </div>
+      <p class="sorry">이용에 불편을 드려 죄송합니다.</p>
+    </div>
+  </main>
 
   <!-- 일반 브라우저·PC: 서비스로 바로 이동 -->
-  <section id="view-moving" class="card" hidden>
-    <h1>서비스로 이동하고 있습니다</h1>
-    <p class="desc">잠시만 기다려 주세요.</p>
-    <a class="plain" id="moving-link" href="#">이동하지 않으면 여기를 눌러 주세요</a>
-  </section>
+  <main id="view-moving" class="view" hidden>
+    <div class="top">
+      <div>
+        <p class="from">더불어민주당 앱 안내</p>
+        <h1>서비스로<br>이동하고 있습니다</h1>
+      </div>
+    </div>
+    <div class="sheet">
+      <p class="lead">잠시만 기다려 주세요.</p>
+      <a class="plain" id="moving-link" href="#">이동하지 않으면 여기를 눌러 주세요</a>
+    </div>
+  </main>
 
   <!-- 설정이 비어 있을 때만 보이는 화면 (배포 전 확인용) -->
-  <section id="view-setup" class="card" hidden>
-    <h1>설정이 필요합니다</h1>
-    <p class="desc">이 파일의 SERVICE_URL에 서비스 주소가 아직 입력되지 않았습니다.</p>
-  </section>
+  <main id="view-setup" class="view" hidden>
+    <div class="top">
+      <div>
+        <p class="from">관리자 확인용</p>
+        <h1>설정이 필요합니다</h1>
+      </div>
+    </div>
+    <div class="sheet">
+      <p class="lead">이 파일의 SERVICE_URL에 서비스 주소가 아직 입력되지 않았습니다.</p>
+    </div>
+  </main>
 
   <noscript>
-    <section class="card">
-      <h1>본인인증 후 하얀 화면이 나오나요?</h1>
-      <p class="desc">앱 대신 Chrome이나 Safari 같은 브라우저에서 이용해 주세요.</p>
-    </section>
+    <main class="view">
+      <div class="top">
+        <div>
+          <p class="from">더불어민주당 앱 안내</p>
+          <h1>본인인증 후<br>하얀 화면이<br>나오나요?</h1>
+        </div>
+      </div>
+      <div class="sheet">
+        <p class="lead">앱 대신 Chrome이나 Safari 같은 브라우저에서 이용해 주세요.</p>
+      </div>
+    </main>
   </noscript>
-
-</main>
 
 <script>
 (function () {
@@ -109,7 +169,7 @@
     SERVICE_URL: "https://membership.theminjoo.kr/myPage",
 
     // 안드로이드 "앱 업데이트하기" 버튼이 여는 주소
-    PLAY_URL: "https://play.google.com/store/search?q=%EB%8D%94%EB%B6%88%EC%96%B4%EB%AF%BC%EC%A3%BC%EB%8B%B9&c=apps&hl=ko",
+    PLAY_URL: "https://play.google.com/store/apps/details?id=kr.theminjoo.app",
 
     // [선택] iOS 수정 버전이 출시되면 앱스토어 주소를 넣으세요. 넣으면 iOS 화면에 "앱 업데이트하기"가 주 버튼으로 나타납니다.
     IOS_UPDATE_URL: "",
@@ -160,8 +220,8 @@
   function copyUrl(statusEl) {
     function done(ok) {
       statusEl.textContent = ok
-        ? "주소를 복사했습니다. 브라우저 주소창에 붙여 넣어 주세요."
-        : "복사하지 못했습니다. 위 주소를 길게 눌러 복사해 주세요.";
+        ? "복사했습니다. 브라우저 주소창에 붙여 넣어 주세요."
+        : "복사하지 못했습니다. 주소를 길게 눌러 복사해 주세요.";
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(CONFIG.SERVICE_URL).then(
@@ -189,7 +249,7 @@
   var copyButtons = document.querySelectorAll("[data-copy]");
   for (i = 0; i < copyButtons.length; i++) {
     copyButtons[i].addEventListener("click", function () {
-      copyUrl(this.parentNode.querySelector("[data-status]"));
+      copyUrl(this.parentNode.parentNode.querySelector("[data-status]"));
     });
   }
 
@@ -202,7 +262,7 @@
     byId("ios-update").href = CONFIG.IOS_UPDATE_URL;
     byId("ios-update").hidden = false;
     byId("ios-safari").className = "btn";
-    byId("ios-desc").textContent = "앱을 최신 버전으로 업데이트하면 해결됩니다. 업데이트가 어려우시면 Safari에서 이용해 주세요.";
+    byId("ios-desc").textContent = "앱을 최신 버전으로 업데이트하면 해결됩니다.";
   }
 
   // 미리보기: 주소 뒤에 ?show=android 또는 ?show=ios 를 붙이면 PC에서도 해당 화면을 볼 수 있습니다.
