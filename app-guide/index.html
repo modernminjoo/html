@@ -65,7 +65,12 @@
   .sorry { margin: 26px 0 0; font-size: 14px; color: var(--sub); }
   .plain { color: var(--brand); font-weight: 700; }
 
-  .btn + .steps { margin-top: 28px; }
+  .btn:not([hidden]) + .sharearea { margin-top: 12px; }
+  .hint { margin: 10px 0 0; font-size: 15px; color: var(--sub); }
+  .manual { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .manual h2 { margin: 0 0 18px; font-size: 16px; font-weight: 700; }
+  .manual.solo { margin-top: 0; padding-top: 0; border-top: 0; }
+  .manual.solo h2 { display: none; }
   .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
   .steps li { position: relative; padding: 0 0 24px 44px; counter-increment: step; }
   .steps li:last-child { padding-bottom: 0; }
@@ -79,6 +84,8 @@
   .steps .btn { margin-top: 10px; }
   .steps .status { margin: 10px 0 0; font-size: 15px; font-weight: 700; color: var(--brand); }
   .steps .status:empty { display: none; }
+  .sharearea .status { margin: 10px 0 0; font-size: 15px; font-weight: 700; color: var(--brand); }
+  .sharearea .status:empty { display: none; }
 </style>
 </head>
 <body>
@@ -119,19 +126,26 @@
       <div class="phone" aria-hidden="true"></div>
     </div>
     <div class="sheet">
-      <p class="lead" id="ios-desc">수정된 앱을 준비하고 있습니다. 그때까지는 아래 순서대로 Safari에서 이용해 주세요.</p>
+      <p class="lead" id="ios-desc">수정된 앱을 준비하고 있습니다. 그때까지는 Safari나 Chrome 같은 브라우저에서 이용해 주세요.</p>
       <a class="btn primary" id="ios-update" href="#" hidden>앱 업데이트하기</a>
-      <a class="btn" id="ios-safari" href="#" hidden>Safari로 바로 열기</a>
+      <div class="sharearea" id="ios-share-area">
+        <button type="button" class="btn primary" id="ios-share">브라우저로 열기</button>
+        <p class="hint">창이 뜨면 Safari 또는 Chrome을 눌러 주세요.</p>
+        <p class="status" id="ios-share-status" aria-live="polite"></p>
+      </div>
+      <div class="manual" id="ios-manual">
+      <h2>목록에 Safari나 Chrome이 없나요?</h2>
       <ol class="steps">
         <li>
           <p class="what">주소를 복사합니다</p>
           <p class="url" data-url-text></p>
-          <button type="button" class="btn primary" id="ios-copy" data-copy data-ok="복사했습니다. 이제 Safari를 열어 주세요.">주소 복사</button>
+          <button type="button" class="btn" id="ios-copy" data-copy data-ok="복사했습니다. 이제 Safari를 열어 주세요.">주소 복사</button>
           <p class="status" data-status aria-live="polite"></p>
         </li>
         <li><p class="what">홈 화면에서 Safari를 엽니다</p></li>
         <li><p class="what">주소창을 길게 눌러 붙여 넣고 이동합니다</p></li>
       </ol>
+      </div>
       <p class="sorry">이용에 불편을 드려 죄송합니다.</p>
     </div>
   </main>
@@ -190,9 +204,6 @@
     // [선택] iOS 수정 버전이 출시되면 앱스토어 주소를 넣으세요. 넣으면 iOS 화면에 "앱 업데이트하기"가 주 버튼으로 나타납니다.
     IOS_UPDATE_URL: "",
 
-    // [선택] iOS "Safari로 바로 열기" 버튼. 현재 앱에서는 동작하지 않아 꺼 두었습니다. 앱이 지원하게 되면 true 로 바꾸세요.
-    IOS_SAFARI_BUTTON: false,
-
     // [선택] 앱의 User-Agent에만 들어 있는 고유 문자열 (개발사 확인). 넣으면 앱 안/밖 구분이 정확해집니다.
     APP_UA_KEYWORD: ""
   };
@@ -213,11 +224,11 @@
     return false;
   }
 
-  function chromeIntent(url) {
+  // 특정 브라우저를 지정하지 않고 기기의 기본 브라우저를 부릅니다. (Chrome을 지정하면 앱이 설치 여부를 잘못 판단해 플레이스토어로 보냄)
+  function browserIntent(url) {
     var scheme = /^http:/i.test(url) ? "http" : "https";
     return "intent://" + url.replace(/^https?:\/\//i, "") +
-      "#Intent;scheme=" + scheme + ";package=com.android.chrome;S.browser_fallback_url=" +
-      encodeURIComponent(url) + ";end";
+      "#Intent;scheme=" + scheme + ";action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end";
   }
 
   function legacyCopy(text) {
@@ -283,18 +294,35 @@
     });
   }
 
-  byId("android-update").href = CONFIG.PLAY_URL;
-  byId("android-browser").href = chromeIntent(CONFIG.SERVICE_URL);
-  byId("ios-safari").href = "x-safari-" + CONFIG.SERVICE_URL;
-  byId("moving-link").href = CONFIG.SERVICE_URL;
+  // 플레이스토어 주소에서 앱 id를 꺼내 플레이스토어 "앱"을 바로 엽니다. (웹 화면 대신 업데이트 버튼이 있는 앱 화면)
+  var playId = /[?&]id=([A-Za-z0-9._]+)/.exec(CONFIG.PLAY_URL);
+  byId("android-update").href = playId ? "market://details?id=" + playId[1] : CONFIG.PLAY_URL;
+  byId("android-browser").href = browserIntent(CONFIG.SERVICE_URL);
 
-  if (CONFIG.IOS_SAFARI_BUTTON) byId("ios-safari").hidden = false;
+  // iOS: 공유 창을 띄워 Safari·Chrome 등 설치된 브라우저를 고르게 합니다.
+  if (navigator.share) {
+    byId("ios-share").addEventListener("click", function () {
+      var status = byId("ios-share-status");
+      status.textContent = "";
+      navigator.share({ url: CONFIG.SERVICE_URL }).then(null, function (e) {
+        if (!e || e.name !== "AbortError") status.textContent = "창을 열지 못했습니다. 아래 순서대로 이용해 주세요.";
+      });
+    });
+  } else {
+    // 공유 기능이 없는 기기에서는 주소 복사 안내만 보여줍니다.
+    byId("ios-share-area").hidden = true;
+    byId("ios-manual").className = "manual solo";
+    byId("ios-copy").className = "btn primary";
+    byId("ios-desc").textContent = "수정된 앱을 준비하고 있습니다. 그때까지는 아래 순서대로 Safari에서 이용해 주세요.";
+  }
+  byId("moving-link").href = CONFIG.SERVICE_URL;
 
   if (CONFIG.IOS_UPDATE_URL) {
     byId("ios-update").href = CONFIG.IOS_UPDATE_URL;
     byId("ios-update").hidden = false;
+    byId("ios-share").className = "btn";
     byId("ios-copy").className = "btn";
-    byId("ios-desc").textContent = "앱을 최신 버전으로 업데이트하면 해결됩니다. 업데이트가 어려우시면 아래 순서대로 Safari에서 이용해 주세요.";
+    byId("ios-desc").textContent = "앱을 최신 버전으로 업데이트하면 해결됩니다. 업데이트가 어려우시면 브라우저에서 이용해 주세요.";
   }
 
   // 관리자용: 휴대폰 그림을 빠르게 5번 누르면 테스트 화면(test.html)으로 이동합니다.
